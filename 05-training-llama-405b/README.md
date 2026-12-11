@@ -58,14 +58,14 @@ model = AutoModelForCausalLM.from_pretrained(
 仓库里提供了一个下载脚本。在节点 0 上运行：
 
 ```bash
-cd distributed-training-guide/05-training-llama-405b
+cd distributed-training-on-musa/05-training-llama-405b
 python download.py
 ```
 
 在其他节点上运行下面的命令，只下载配置和分词器：
 
 ```bash
-cd distributed-training-guide/05-training-llama-405b
+cd distributed-training-on-musa/05-training-llama-405b
 python download.py --skip-model
 ```
 
@@ -239,7 +239,7 @@ optimizer.zero_grad(set_to_none=not args.cpu_offload)
 这里提供了定制的 [launch.sh](./launch.sh)，它基于在所有可用节点上启动 `torchrun` 的 Bash 命令：
 
 ```bash
-cd distributed-training-guide/05-training-llama-405b
+cd distributed-training-on-musa/05-training-llama-405b
 bash launch.sh # 注意：这条命令不会阻塞
 ```
 
@@ -252,14 +252,14 @@ bash launch.sh # 注意：这条命令不会阻塞
 [launch.sh](./launch.sh) 使用 `torchrun`，因此每个节点都会有一个输出目录，其中还有多个包含日志文件的子目录。逐个查看比较麻烦，可以用下面的 Bash 命令同时跟踪全部日志：
 
 ```bash
-cd distributed-training-guide/05-training-llama-405b
+cd distributed-training-on-musa/05-training-llama-405b
 find ./logs/ -name \*stderr.log | xargs tail -f
 ```
 
 此外，仓库顶层有一个类似 `top` 的工具，用来监控整个集群：
 
 ```bash
-cd distributed-training-guide/05-training-llama-405b
+cd distributed-training-on-musa/05-training-llama-405b
 python ../top-cluster.py hosts
 ```
 

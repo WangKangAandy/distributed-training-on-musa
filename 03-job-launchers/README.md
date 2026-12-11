@@ -28,7 +28,7 @@
 然后用 SSH 在每台主机上启动 `torchrun`。这条命令和前面的 Bash 命令很像，只是不再直接运行 Python 脚本，而是使用 `torchrun`（`python -m torch.distributed.run`）。
 
 ```bash
-cd distributed-training-guide/03-job-launchers
+cd distributed-training-on-musa/03-job-launchers
 JOB_NAME=multi-node-tmux
 xargs -a hosts -I {} \
     ssh {} tmux new-session -d -s $JOB_NAME -c $(pwd) \
@@ -79,7 +79,7 @@ slurm 是集群上非常常用的任务调度软件。
 用提供的 `job.sbatch` 脚本提交训练任务：
 
 ```bash
-cd distributed-training-guide/03-job-launchers
+cd distributed-training-on-musa/03-job-launchers
 sbatch --nodes 2 --gpus 16 --cpus-per-task 8 job.sbatch
 ```
 
@@ -139,7 +139,7 @@ MPI 主要有 OpenMPI 和 MPICH 两种实现。两者都可以，本文使用 Op
 ### 命令
 
 ```bash
-cd distributed-training-guide/03-job-launchers
+cd distributed-training-on-musa/03-job-launchers
 mpirun \
     -H <host 1>:<gpus on 1>,...,<host n>:<gpus on n> \
     -x MASTER_ADDR=<host 1> \
@@ -200,7 +200,7 @@ deepspeed 是一个带有许多优化的分布式训练库。后面章节会更�
 ### 命令
 
 ```bash
-cd distributed-training-guide/03-job-launchers
+cd distributed-training-on-musa/03-job-launchers
 export HF_HOME=../.cache
 export TORCHELASTIC_ERROR_FILE=../error.json
 export OMP_NUM_THREADS=1

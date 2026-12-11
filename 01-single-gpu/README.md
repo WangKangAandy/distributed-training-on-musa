@@ -67,7 +67,7 @@ optimizer.zero_grad()
 运行示例：
 
 ```bash
-cd distributed-training-guide/01-single-gpu
+cd distributed-training-on-musa/01-single-gpu
 python train_llm.py -d tatsu-lab/alpaca -m openai-community/gpt2
 ```
 

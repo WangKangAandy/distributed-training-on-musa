@@ -25,7 +25,7 @@ torchrun
 现有代码做弹性训练不需要修改。更有帮助的是运行一个 worker 随机崩溃的示例，感受它如何工作。
 
 ```bash
-cd distributed-training-guide/related-topics/elastic-training
+cd distributed-training-on-musa/related-topics/elastic-training
 torchrun \
     --nnodes 1 \
     --nproc_per_node 8 \

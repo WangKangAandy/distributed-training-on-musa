@@ -105,7 +105,7 @@ torchrun \
 本章实际命令还会带上数据集、日志和调试相关设置：
 
 ```bash
-cd distributed-training-guide/02-distributed-data-parallel
+cd distributed-training-on-musa/02-distributed-data-parallel
 export TORCHELASTIC_ERROR_FILE=../error.json
 export OMP_NUM_THREADS=1
 torchrun \

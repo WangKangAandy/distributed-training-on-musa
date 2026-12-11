@@ -1,86 +1,67 @@
-# 分布式训练指南
+# Distributed Training on MUSA
 
-本分支提供完整简体中文阅读版，覆盖全部教程、相关主题及示例脚本的教学注释。英文原版见 [LambdaLabsML/distributed-training-guide](https://github.com/LambdaLabsML/distributed-training-guide)，翻译基于上游 `aed7489`。正文中的“译注”用于澄清原文或说明示例边界。
+面向 MUSA 与 CUDA 的 PyTorch 分布式训练教程，从单卡训练逐步介绍数据并行、状态分片、张量并行和多节点任务启动。每章结合执行原理与示例代码，说明设备分工、通信过程、数据处理以及训练状态的保存与恢复。
 
-API、配置键、命令参数、论文名称和日志输出保留原文，便于检索和排障。[LICENSE](./LICENSE) 保留 MIT 许可证原文。教程命令以 Linux/Bash 和相应的 GPU/集群环境为基础。
+教程正在按 MUSA/CUDA 双后端逐章整理。当前第 4 章已提供 `--device cuda|musa`，并完成 MUSA 小模型训练与续训验证；其余章节的支持范围以各章说明和脚本参数为准。
 
-🔥 新消息 🔥
+## 1. 阅读顺序
 
-- [PyTorch Conference 2025 幻灯片](https://docs.google.com/presentation/d/126BQcCJti_z3NQ7cGbm2iMBDVG7-0ekitxU3pvJ_WQw/edit?usp=sharing)
-- [NeurIPS 2024 幻灯片](https://docs.google.com/presentation/d/1ANMmkOGaruYKTvhnsAbZgI9GrdMliNvibWGuNYw6HX8/edit?usp=sharing)
+| 章节 | 内容 |
+| --- | --- |
+| [1. 单 GPU 训练](./01-single-gpu/) | 因果语言模型的数据处理、前向、反向和优化器更新 |
+| [2. 数据并行](./02-distributed-data-parallel/) | DDP、进程与设备绑定、数据采样和梯度同步 |
+| [3. 任务启动器](./03-job-launchers/) | torchrun 与集群任务启动方式 |
+| [4. FSDP2](./04-fully-sharded-data-parallel/) | 参数、梯度和优化器状态分片，混合精度、CPU 卸载和续训 |
+| [5. Llama 405B 训练](./05-training-llama-405b/) | 大模型训练中的资源组织与工程示例 |
+| [6. 张量并行](./06-tensor-parallel/) | 层内计算分片、DeviceMesh、Sequence Parallel 和损失并行 |
+| [7. 二维并行](./07-2d-parallel/) | 将 TP 与 FSDP 组合 |
 
-![分布式训练指南](images/cover.png)
+配套内容：
 
-想知道如何在大型集群上训练一个大神经网络？看这篇就够了。
+- [其他框架](./alternative-frameworks/)：基于 PyTorch 的训练框架示例。
+- [错误诊断](./diagnosing-errors/)：分布式任务的日志与故障排查。
+- [相关主题](./related-topics/)：梯度累积、有效 batch、数据加载和可复现性等。
 
-这是一份关于分布式训练最佳实践、错误诊断以及充分利用现有资源的完整指南。内容按顺序分成若干章，每一章都有一份 `README.md`，多数还有一份 `train_llm.py` 脚本。README 会同时讲分布式训练的高层概念，以及该章引入的代码改动。
+## 2. 获取代码
 
-指南全部使用非常精简的标准 PyTorch 编写，模型用 `transformers`，数据用 `datasets`。分布式相关代码不再依赖其他库，全部写在 PyTorch 里。
-
-1. [第 1 章](./01-single-gpu/)：标准的因果语言模型训练脚本，在**单张 GPU** 上运行。
-2. [第 2 章](./02-distributed-data-parallel/)：使用 DDP 实现多 GPU 训练。
-3. [第 3 章](./03-job-launchers/)：介绍如何在多节点集群上**启动训练任务**。
-4. [第 4 章](./04-fully-sharded-data-parallel/)：把训练脚本从 DDP 升级为 **FSDP**，以更合理地使用显存。
-5. [第 5 章](./05-training-llama-405b/)：把训练脚本升级为可以**训练 Llama-405B**。
-6. [第 6 章](./06-tensor-parallel/)：把单卡训练脚本升级为支持**张量并行**。
-7. [第 7 章](./07-2d-parallel/)：把张量并行脚本升级为 **2D 并行（FSDP + TP）**。
-8. [其他框架](./alternative-frameworks/)：介绍底层仍基于 PyTorch 的不同框架。
-9. [错误诊断](./diagnosing-errors/)：在集群中**快速诊断错误**的最佳实践和方法。
-10. [相关主题](./related-topics/)：做分布式训练时应该了解的主题。
-
-本指南回答的问题：
-
-- 如何把单卡训练 / 微调脚本改成在多张 GPU 或多台机器上运行？
-- 训练过程中出现挂起或报错时，如何诊断？
-- 模型或优化器放不进单张 GPU，如何在集群上训练 / 微调？
-- 如何在集群上调度并启动训练？
-- 增加 worker 数量时，如何缩放超参数？
-
-其中也包含标准输出、标准错误以及 wandb 日志的最佳实践。在集群上诊断和调试训练时，日志至关重要。
-
-每份训练脚本的目标都是训练一个因果语言模型（例如 GPT / Llama）。
-
-## 环境准备
-
-### 克隆仓库
+克隆仓库后，从仓库根目录进入各章：
 
 ```bash
-git clone -b zh-cn https://github.com/xallor-ai/distributed-training-guide.git
-cd distributed-training-guide
+git clone https://github.com/WangKangAandy/distributed-training-on-musa.git
+cd distributed-training-on-musa
 ```
 
-### 虚拟环境
+每章的 `README.md` 说明原理、运行方式和实现边界，`train_llm.py` 提供对应示例。模型使用 Transformers，数据处理使用 datasets，分布式机制主要通过 PyTorch API 实现。
 
-Linux / macOS:
+## 3. 运行环境
+
+训练命令以 Linux/Bash 和相应的 GPU 环境为基础。多节点使用同一容器镜像，并将数据、模型制品及检查点挂载到各节点容器内相同的绝对路径。
+
+### 3.1 MUSA
+
+使用包含匹配版本 `torch` 与 `torch_musa` 的 MUSA 训练环境或容器镜像，并确认其 SDK、通信库与宿主驱动兼容。保留镜像配套的 PyTorch 栈，按章节需要安装其余依赖。仓库 `requirements.txt` 固定了原有 PyTorch 版本，MUSA 环境应根据配套版本选择依赖，避免覆盖已经可用的 `torch`。
+
+已支持设备选择的脚本通过 `--device musa` 运行。第 4 章说明了设备绑定、MCCL 后端、制品准备和训练启动的完整流程。
+
+### 3.2 CUDA
+
+在具备兼容 CUDA 驱动和 PyTorch 运行条件的 Linux 环境中，可创建独立虚拟环境并安装仓库依赖：
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-python -m pip install -U pip
-pip install -U setuptools wheel
-pip install -r requirements.txt
-pip install flash-attn --no-build-isolation
+python -m pip install -U pip setuptools wheel
+python -m pip install -r requirements.txt
 ```
 
-Windows (PowerShell):
+已支持设备选择的脚本通过 `--device cuda` 运行。部分章节使用 FlashAttention 等额外组件，安装要求和版本兼容性以对应章节为准。
 
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install -U pip
-pip install -U setuptools wheel
-pip install -r requirements.txt
-# flash-attn 通常需要 Linux + CUDA 构建环境；Windows 可先跳过
-```
+### 3.3 制品准备与验证范围
 
-### wandb
+数据集、模型配置、分词器和需要加载的权重应在训练启动前准备好。第 4 章已经提供独立的 `prepare_data.py`；其他章节正在按同一约定整理。
 
-本教程使用 `wandb` 作为实验跟踪工具。
+各章分别说明当前代码的实现范围。小模型流程验证用于检查前向、反向、通信和续训；历史实验曲线保留其原有环境信息，不代表所有设备与规模都已复现。
 
-```bash
-wandb login
-```
+## 4. 许可证
 
-<p align="center">
-🦄 Lambda 的其他机器学习项目：<a href="https://news.lambda.ai/news/today">ML Times</a>、<a href="https://lambdalabsml.github.io/Open-Sora/introduction/">文生视频</a>、<a href="https://lambdalabs.com/gpu-benchmarks">GPU 基准测试</a>。
-</p>
+本项目使用 [MIT 许可证](./LICENSE)，保留原有版权与许可声明。
