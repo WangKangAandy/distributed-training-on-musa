@@ -9,4 +9,5 @@
 - [弹性训练](./elastic-training/)
 - [梯度累积](./gradient-accumulation/)
 - [优化数据加载](./optimizing-data-loading/)
+- [Foreach 优化器算子](./foreach-optimizations.md)
 - [wandb 配置](./wandb-configurations/)
