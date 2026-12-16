@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 964" width="900" height="964" role="img">
+  <title>训练策略决策树：区分模型状态（参数、梯度、优化器状态）与反向所需的激活</title>
+  <rect width="900" height="964" fill="#f7fafc" rx="14"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+    <rect x="85" y="24" width="730" height="60" rx="10" fill="#112f48" stroke="#112f48" stroke-width="1.5"/>
+    <text x="450" y="63" fill="white" font-size="25" font-weight="700">在目标批量和序列长度下，单卡能完成一个训练步吗？</text>
+    <path d="M450 84V107M164 107H594" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M164 107V160" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M158 158h12l-6 11z" fill="#607f96"/>
+    <rect x="71" y="122" width="186" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="164" y="142" fill="#1a527b" font-size="20" font-weight="600">能，想提高吞吐量</text>
+    <path d="M594 107V160" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M588 158h12l-6 11z" fill="#607f96"/>
+    <rect x="543" y="122" width="102" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="594" y="142" fill="#1a527b" font-size="20" font-weight="600">显存不足</text>
+    <rect x="24" y="169" width="280" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="164" y="204" fill="#005a50" font-size="22" font-weight="700">复制式数据并行 DDP</text>
+    <text x="164" y="235" fill="#264751" font-size="19" font-weight="500">各卡处理不同样本</text>
+    <rect x="383" y="169" width="422" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="594" y="207" fill="#1a527b" font-size="23" font-weight="700">显存主要用在哪里？</text>
+    <path d="M594 229V277M235 277H665" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M235 277V332" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M229 330h12l-6 11z" fill="#607f96"/>
+    <rect x="47" y="293" width="376" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="235" y="313" fill="#1a527b" font-size="20" font-weight="600">模型状态（参数、梯度、优化器状态）</text>
+    <path d="M665 277V332" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M659 330h12l-6 11z" fill="#607f96"/>
+    <rect x="582.5" y="293" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="665" y="313" fill="#1a527b" font-size="20" font-weight="600">反向所需的激活</text>
+    <rect x="33" y="341" width="404" height="112" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="235" y="373" fill="#005a50" font-size="22" font-weight="700">按需分片模型状态</text>
+    <text x="235" y="404" fill="#264751" font-size="19" font-weight="500">ZeRO-1 / ZeRO-2 / ZeRO-3 或 FSDP</text>
+    <text x="235" y="433" fill="#264751" font-size="19" font-weight="500">可将部分状态卸载到 CPU 或 NVMe</text>
+    <rect x="463" y="341" width="404" height="112" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="665" y="373" fill="#005a50" font-size="22" font-weight="700">激活检查点</text>
+    <text x="665" y="404" fill="#264751" font-size="19" font-weight="500">前向时只保存部分中间结果</text>
+    <text x="665" y="433" fill="#264751" font-size="19" font-weight="500">反向时重新计算所需的激活</text>
+    <path d="M235 454V482" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M665 454V482" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M235 482H665" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M450 482V501" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M444 499h12l-6 11z" fill="#607f96"/>
+    <rect x="192" y="510" width="516" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="450" y="548" fill="#1a527b" font-size="23" font-weight="700">若仍受显存限制，如何拆分计算？</text>
+    <path d="M450 570V597M120 597H780" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M120 597V651" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M114 649h12l-6 11z" fill="#607f96"/>
+    <rect x="69" y="613" width="102" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="120" y="633" fill="#1a527b" font-size="20" font-weight="600">单层过大</text>
+    <path d="M340 597V651" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M334 649h12l-6 11z" fill="#607f96"/>
+    <rect x="289" y="613" width="102" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="340" y="633" fill="#1a527b" font-size="20" font-weight="600">序列过长</text>
+    <path d="M560 597V651" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M554 649h12l-6 11z" fill="#607f96"/>
+    <rect x="509" y="613" width="102" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="560" y="633" fill="#1a527b" font-size="20" font-weight="600">层数过多</text>
+    <path d="M780 597V651" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M774 649h12l-6 11z" fill="#607f96"/>
+    <rect x="687" y="613" width="186" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="780" y="633" fill="#1a527b" font-size="20" font-weight="600">MoE 专家过多</text>
+    <rect x="18" y="660" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="120" y="694" fill="#005a50" font-size="21" font-weight="700">张量并行 TP</text>
+    <text x="120" y="725" fill="#264751" font-size="18" font-weight="500">拆分注意力头或特征</text>
+    <rect x="238" y="660" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="340" y="694" fill="#005a50" font-size="21" font-weight="700">序列并行 SP</text>
+    <text x="340" y="726" fill="#005a50" font-size="21" font-weight="700">上下文并行 CP</text>
+    <rect x="458" y="660" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="560" y="694" fill="#005a50" font-size="21" font-weight="700">流水线并行 PP</text>
+    <text x="560" y="725" fill="#264751" font-size="18" font-weight="500">按层划分阶段</text>
+    <rect x="678" y="660" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="780" y="694" fill="#005a50" font-size="21" font-weight="700">专家并行 EP</text>
+    <text x="780" y="725" fill="#264751" font-size="18" font-weight="500">分布存放专家</text>
+    <path d="M120 747V772" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M340 747V772" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M560 747V772" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M780 747V772" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M120 772H780" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M450 772V789" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M444 787h12l-6 11z" fill="#607f96"/>
+    <rect x="174" y="798" width="552" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="450" y="836" fill="#1a527b" font-size="23" font-weight="700">仍需扩大规模？可组合多个并行维度</text>
+    <path d="M450 858V876" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M444 875h12l-6 11z" fill="#607f96"/>
+    <rect x="40" y="886" width="820" height="54" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="450" y="920" fill="#005a50" font-size="21" font-weight="700">混合并行示例：DP + TP、DP + EP、三维并行（DP + TP + PP）</text>
+  </g>
+</svg>
