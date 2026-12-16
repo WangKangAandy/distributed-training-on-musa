@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1016" width="900" height="1016" role="img">
+  <title>推理策略：请求吞吐、单卡优化、模型并行和 KV 缓存管理</title>
+  <rect width="900" height="1016" fill="#f7fafc" rx="14"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+    <rect x="212" y="24" width="476" height="60" rx="10" fill="#112f48" stroke="#112f48" stroke-width="1.5"/>
+    <text x="450" y="63" fill="white" font-size="25" font-weight="700">推理服务优先解决什么问题？</text>
+    <path d="M450 84V106M162 106H592" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M162 106V163" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M156 161h12l-6 11z" fill="#607f96"/>
+    <rect x="79.5" y="123" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="162" y="143" fill="#1a527b" font-size="20" font-weight="600">提高并发吞吐量</text>
+    <path d="M592 106V163" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M586 161h12l-6 11z" fill="#607f96"/>
+    <rect x="436" y="123" width="312" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="592" y="143" fill="#1a527b" font-size="20" font-weight="600">满足单个请求的容量或延迟要求</text>
+    <rect x="19.5" y="172" width="285" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="162" y="207" fill="#005a50" font-size="22" font-weight="700">请求级并行</text>
+    <text x="162" y="238" fill="#264751" font-size="19" font-weight="500">批处理、多副本、负载均衡</text>
+    <rect x="314.5" y="172" width="555" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="592" y="210" fill="#1a527b" font-size="23" font-weight="700">单卡的容量与延迟都达标吗？</text>
+    <path d="M592 232V279M229 279H666" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M229 279V334" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M223 332h12l-6 11z" fill="#607f96"/>
+    <rect x="136" y="295" width="186" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="229" y="315" fill="#1a527b" font-size="20" font-weight="600">达标，可继续优化</text>
+    <path d="M666 279V334" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M660 332h12l-6 11z" fill="#607f96"/>
+    <rect x="562.5" y="295" width="207" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="666" y="315" fill="#1a527b" font-size="20" font-weight="600">单卡优化后仍不达标</text>
+    <rect x="26.5" y="343" width="405" height="112" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="229" y="375" fill="#005a50" font-size="22" font-weight="700">单卡推理优化</text>
+    <text x="229" y="406" fill="#264751" font-size="19" font-weight="500">FlashAttention、算子融合</text>
+    <text x="229" y="435" fill="#264751" font-size="19" font-weight="500">量化（INT8 / INT4）</text>
+    <rect x="468" y="343" width="396" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="666" y="381" fill="#1a527b" font-size="23" font-weight="700">按什么维度拆分计算？</text>
+    <path d="M666 403V482M120 482H780" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M120 482V541" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M114 539h12l-6 11z" fill="#607f96"/>
+    <rect x="37.5" y="500" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="120" y="520" fill="#1a527b" font-size="20" font-weight="600">注意力头或特征</text>
+    <path d="M340 482V541" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M334 539h12l-6 11z" fill="#607f96"/>
+    <rect x="289" y="500" width="102" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="340" y="520" fill="#1a527b" font-size="20" font-weight="600">长上下文</text>
+    <path d="M560 482V541" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M554 539h12l-6 11z" fill="#607f96"/>
+    <rect x="519.5" y="500" width="81" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="560" y="520" fill="#1a527b" font-size="20" font-weight="600">模型层</text>
+    <path d="M780 482V541" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M774 539h12l-6 11z" fill="#607f96"/>
+    <rect x="708" y="500" width="144" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="780" y="520" fill="#1a527b" font-size="20" font-weight="600">MoE 专家</text>
+    <rect x="18" y="550" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="120" y="584" fill="#005a50" font-size="21" font-weight="700">张量并行 TP</text>
+    <text x="120" y="615" fill="#264751" font-size="18" font-weight="500">拆分层内计算</text>
+    <rect x="238" y="550" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="340" y="584" fill="#005a50" font-size="21" font-weight="700">上下文并行 CP</text>
+    <text x="340" y="615" fill="#264751" font-size="18" font-weight="500">分担注意力与 KV</text>
+    <rect x="458" y="550" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="560" y="584" fill="#005a50" font-size="21" font-weight="700">流水线并行 PP</text>
+    <text x="560" y="615" fill="#264751" font-size="18" font-weight="500">按层划分阶段</text>
+    <rect x="678" y="550" width="204" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="780" y="584" fill="#005a50" font-size="21" font-weight="700">专家并行 EP</text>
+    <text x="780" y="615" fill="#264751" font-size="18" font-weight="500">按专家路由 token</text>
+    <path d="M25 676H875" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <text x="450" y="717" fill="#435e71" font-size="19" font-weight="600">单卡、多副本和模型并行部署都需评估</text>
+    <rect x="162.5" y="742" width="575" height="60" rx="10" fill="#e2effb" stroke="#96badb" stroke-width="1.5"/>
+    <text x="450" y="780" fill="#1a527b" font-size="23" font-weight="700">如果 KV 缓存成为瓶颈，原因是什么？</text>
+    <path d="M450 802V831M158 831H742" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M158 831V892" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M152 890h12l-6 11z" fill="#607f96"/>
+    <rect x="75.5" y="850" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="158" y="870" fill="#1a527b" font-size="20" font-weight="600">分配浪费或碎片</text>
+    <path d="M450 831V892" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M444 890h12l-6 11z" fill="#607f96"/>
+    <rect x="367.5" y="850" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="450" y="870" fill="#1a527b" font-size="20" font-weight="600">单条上下文过长</text>
+    <path d="M742 831V892" stroke="#607f96" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+    <path d="M736 890h12l-6 11z" fill="#607f96"/>
+    <rect x="659.5" y="850" width="165" height="26" rx="3" fill="#f7fafc" stroke="#f7fafc" stroke-width="1.5"/>
+    <text x="742" y="870" fill="#1a527b" font-size="20" font-weight="600">设备容量仍不足</text>
+    <rect x="21" y="901" width="274" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="158" y="935" fill="#005a50" font-size="21" font-weight="700">分页管理</text>
+    <text x="158" y="966" fill="#264751" font-size="18" font-weight="500">PagedAttention</text>
+    <rect x="313" y="901" width="274" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="450" y="935" fill="#005a50" font-size="21" font-weight="700">上下文并行</text>
+    <text x="450" y="966" fill="#264751" font-size="18" font-weight="500">跨设备分片保存 KV</text>
+    <rect x="605" y="901" width="274" height="86" rx="10" fill="#e2f4ef" stroke="#8bc9b8" stroke-width="1.5"/>
+    <text x="742" y="935" fill="#005a50" font-size="21" font-weight="700">KV 缓存卸载</text>
+    <text x="742" y="966" fill="#264751" font-size="18" font-weight="500">例如转移到 CPU 内存</text>
+  </g>
+</svg>

@@ -1,9 +1,6 @@
 # 相关主题
 
-本目录包含一组与前面各章内容相邻的附加主题。
-
-这些章节各自不包含完整训练脚本，但讨论的改动都相对较小，并提供代码片段，便于把这些功能加入你的代码。
-
+- [大模型并行策略总览：训练与推理如何选择并行方式](./parallelism-overview.md)
 - [确定性](./determinism/)
 - [有效 batch size 与学习率](./effective-batch-size-and-lr/)
 - [弹性训练](./elastic-training/)
