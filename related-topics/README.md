@@ -5,6 +5,7 @@
 这些章节各自不包含完整训练脚本，但讨论的改动都相对较小，并提供代码片段，便于把这些功能加入你的代码。
 
 - [集合通信专题：从原理到分布式训练实践](./collective-operations.md)
+- [DeepSpeed ZeRO：从状态分片到异构内存卸载](./deepspeed-zero.md)
 - [确定性](./determinism/)
 - [有效 batch size 与学习率](./effective-batch-size-and-lr/)
 - [弹性训练](./elastic-training/)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img">
+  <title>ZeRO-Infinity 异构内存层级示意</title>
+  <rect width="900" height="560" rx="16" fill="#f6f9fc"/>
+  <g font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+    <text x="450" y="45" font-size="28" font-weight="700" fill="#152f46">ZeRO-Infinity 异构内存层级（示意）</text>
+    <rect x="205" y="90" width="490" height="100" rx="12" fill="#ef5044"/>
+    <text x="450" y="132" font-size="25" font-weight="700" fill="white">GPU HBM</text>
+    <text x="450" y="166" font-size="20" fill="white">活跃参数、激活</text>
+    <text x="450" y="222" font-size="20" fill="#405f70">PCIe / 设备互连</text>
+    <rect x="205" y="250" width="490" height="100" rx="12" fill="#3997d3"/>
+    <text x="450" y="292" font-size="25" font-weight="700" fill="white">CPU RAM</text>
+    <text x="450" y="326" font-size="20" fill="white">优化器状态、参数缓冲区</text>
+    <text x="450" y="382" font-size="20" fill="#405f70">NVMe 异步 I/O</text>
+    <rect x="205" y="410" width="490" height="100" rx="12" fill="#31c875"/>
+    <text x="450" y="452" font-size="25" font-weight="700" fill="white">NVMe SSD</text>
+    <text x="450" y="486" font-size="20" fill="white">冷参数、卸载缓冲区</text>
+    <text x="760" y="130" font-size="18" fill="#ef5044">快 / 小</text>
+    <text x="760" y="460" font-size="18" fill="#23965a">慢 / 大</text>
+  </g>
+</svg>
