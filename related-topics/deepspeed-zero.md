@@ -1,11 +1,11 @@
 # DeepSpeed ZeRO：从状态分片到异构内存卸载
 
-本文面向已经了解单卡训练、数据并行和 AdamW 基本概念的读者。读完后，你应能理解 DeepSpeed Engine 如何接管训练循环，区分 ZeRO-1/2/3 的分片对象，并根据显存和通信瓶颈选择 Offload 或 ZeRO++。
-
-本文面向已经了解单卡训练、数据并行和 AdamW 基本概念的读者。读完后，你应能区分 ZeRO-1、ZeRO-2 和 ZeRO-3 分片的对象，理解 DeepSpeed Engine 如何接管训练循环，并根据显存瓶颈选择 CPU/NVMe 卸载或 ZeRO++。
+本文面向已经了解单卡训练、数据并行和 AdamW 基本概念的读者。读完后，你应能理解 DeepSpeed Engine 如何接管训练循环，区分 ZeRO-1、ZeRO-2 和 ZeRO-3 的分片对象，并根据显存和通信瓶颈选择 CPU/NVMe 卸载或 ZeRO++。
 ## 1. DeepSpeed 框架与 Engine
 
-DeepSpeed 是一个面向分布式训练的工程框架。ZeRO 是其中用于分摊训练状态的优化方法；`stage=2` 表示分片优化器状态和梯度。DeepSpeed 用配置字典或 JSON 统一描述优化器、精度、数据并行批量和 ZeRO 阶段，并通过 DeepSpeed Engine 接管反向传播与参数更新。`deepspeed.initialize()` 返回模型引擎和由配置创建的优化器。完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
+DeepSpeed 是一个面向分布式训练的工程框架。ZeRO 是其中用于分摊训练状态的优化方法；`stage=2` 表示分片优化器状态和梯度。DeepSpeed 用配置字典或 JSON 统一描述优化器、精度、数据并行批量和 ZeRO 阶段，并通过 DeepSpeed Engine 接管反向传播与参数更新。`deepspeed.initialize()` 返回模型引擎和由配置创建的优化器。
+
+下面的脚本使用 `torch.cuda` 和 NCCL，运行前需要准备与 CUDA 版本匹配的 PyTorch、DeepSpeed 和 NCCL 环境。完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
 
 ```bash
 deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 2
@@ -45,16 +45,18 @@ for step in range(10):
 
 数据并行让多张 GPU 处理不同样本，但 DDP 默认在每张 GPU 上复制完整模型状态。训练通常要保存参数、梯度和优化器状态。
 
-假设有 7B 个参数，参数和梯度使用 FP16，Adam 的两个状态使用 FP32。以下只计算参数、梯度和 Adam 的一阶、二阶状态，不包含混合精度训练可能保留的 FP32 主权重、激活和临时缓冲；若保存 FP32 主权重，还要额外增加约 28 GB：
+假设有 7B 个参数，参数和梯度使用 FP16，Adam 的两个 moment 使用 FP32。每个 FP16 参数或梯度占 2 字节，因此各约 14 GB；每个 FP32 moment 约 28 GB。如果混合精度训练另外保留一份 FP32 master weights，还要再增加约 28 GB。下面只计算持久的参数、梯度和优化器状态，不包含激活、临时张量和通信缓冲：
 
 | 状态 | 粗略占用 |
 | --- | ---: |
 | 参数 | 14 GB |
 | 梯度 | 14 GB |
-| 两个优化器状态 | 56 GB |
-| 合计 | 84 GB |
+| 两个 FP32 moment | 56 GB |
+| FP32 master weights（如果保留） | 28 GB |
+| 合计（不含 master weights） | 84 GB |
+| 合计（含 master weights） | 112 GB |
 
-这还没有计算激活、临时张量和通信缓冲。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；它把各 rank 上重复保存的状态分片到数据并行组中。
+这些数字是显存账本，不是特定配置下的实测占用。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；它把各 rank 上重复保存的状态分片到数据并行组中。
 
 ## 3. ZeRO 的三个阶段
 
@@ -82,7 +84,7 @@ Adam 的两个 FP32 moment 和混合精度训练可能保留的 FP32 master weig
 3. 每个 rank 只读取自己负责参数对应的 optimizer states。
 4. 各 rank 更新自己的参数分片，并把更新后的参数提供给后续需要完整参数副本的计算。
 
-ZeRO-1 适合参数和梯度能放入单卡、但优化器状态使峰值显存超出的模型。它对计算路径的改变最少，通信代价也通常低于更高阶段。
+两张 GPU 的理想均匀分片中，两个 moment 的占用从 56 GB 变为每卡 28 GB；如果还保留 28 GB 的 FP32 master weights，完整 optimizer states 则为每卡 42 GB。ZeRO-1 适合参数和梯度能放入单卡、但优化器状态使峰值显存超出的模型。它对计算路径的改变最少，通信代价也通常低于更高阶段。
 
 ### 3.2 ZeRO-2：同时分片梯度
 
@@ -108,11 +110,12 @@ ZeRO-3 把参数也纳入分片范围。以一个 Transformer block 为例：
 5. 梯度按配置的分片归约路径处理，每个 rank 只保留自己负责的梯度分片。
 6. 本地 optimizer states 更新对应参数分片。
 
-沿用前述简化口径，不含 FP32 主权重、激活和临时缓冲：
+按两张 GPU 理想均匀分片计算，下面列出两种显存口径。实际占用还会受到激活、临时张量、通信缓冲和显存碎片影响：
 
-\`\`\`text
-每张 GPU ≈ 7 GB 参数 + 7 GB 梯度 + 28 GB 优化器状态 = 42 GB
-\`\`\`
+```text
+不含 FP32 master weights：7 GB 参数 + 7 GB 梯度 + 28 GB moment = 42 GB/卡
+包含 FP32 master weights：7 GB 参数 + 7 GB 梯度 + 28 GB moment + 14 GB master = 56 GB/卡
+```
 
 ZeRO-3 适合参数副本无法长期放入单卡、但单个计算模块在收集完整参数后仍能放入单卡的模型。如果单层本身就无法容纳完整参数，必须进一步使用张量并行等计算分片方法。
 
