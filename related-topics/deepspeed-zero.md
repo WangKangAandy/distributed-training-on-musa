@@ -45,18 +45,7 @@ for step in range(10):
 
 数据并行让多张 GPU 处理不同样本，但 DDP 默认在每张 GPU 上复制完整模型状态。训练通常要保存参数、梯度和优化器状态。
 
-假设有 7B 个参数，参数和梯度使用 FP16，Adam 的两个 moment 使用 FP32。每个 FP16 参数或梯度占 2 字节，因此各约 14 GB；每个 FP32 moment 约 28 GB。如果混合精度训练另外保留一份 FP32 master weights，还要再增加约 28 GB。下面只计算持久的参数、梯度和优化器状态，不包含激活、临时张量和通信缓冲：
-
-| 状态 | 粗略占用 |
-| --- | ---: |
-| 参数 | 14 GB |
-| 梯度 | 14 GB |
-| 两个 FP32 moment | 56 GB |
-| FP32 master weights（如果保留） | 28 GB |
-| 合计（不含 master weights） | 84 GB |
-| 合计（含 master weights） | 112 GB |
-
-这些数字是显存账本，不是特定配置下的实测占用。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；它把各 rank 上重复保存的状态分片到数据并行组中。
+以 7B 参数模型为例，FP16 参数和梯度约占 14 GB，Adam 的两个 FP32 moment 约占 56 GB，因此仅这三类状态就约为 84 GB；如果训练还保留 FP32 master weights，再增加约 28 GB。这个估算不包含激活、临时张量和通信缓冲，只用于说明为什么需要把重复的训练状态分片。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；区别在于各 rank 保存的状态范围不同。
 
 ## 3. ZeRO 的三个阶段
 
@@ -77,6 +66,19 @@ for step in range(10):
 
 Adam 的两个 FP32 moment 和混合精度训练可能保留的 FP32 master weights 都属于 optimizer states。ZeRO-1 只分片这些状态，参数和梯度仍在每张 GPU 上保留完整副本。
 
+在 DeepSpeed 配置中将 `stage` 设为 `1`：
+
+```python
+ds_config = {
+    "train_micro_batch_size_per_gpu": 8,
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
+    "fp16": {"enabled": True},
+    "zero_optimization": {"stage": 1},
+}
+```
+
+训练循环仍然通过 `model_engine.backward(loss)` 和 `model_engine.step()` 执行。DeepSpeed 在梯度同步后只让每个 rank 使用自己负责的 optimizer states 更新对应参数，因此迁移成本最低。
+
 一次训练的过程仍然是：
 
 1. 每个 rank 用自己的样本执行前向和反向。
@@ -84,11 +86,29 @@ Adam 的两个 FP32 moment 和混合精度训练可能保留的 FP32 master weig
 3. 每个 rank 只读取自己负责参数对应的 optimizer states。
 4. 各 rank 更新自己的参数分片，并把更新后的参数提供给后续需要完整参数副本的计算。
 
-两张 GPU 的理想均匀分片中，两个 moment 的占用从 56 GB 变为每卡 28 GB；如果还保留 28 GB 的 FP32 master weights，完整 optimizer states 则为每卡 42 GB。ZeRO-1 适合参数和梯度能放入单卡、但优化器状态使峰值显存超出的模型。它对计算路径的改变最少，通信代价也通常低于更高阶段。
+ZeRO-1 适合参数和梯度能放入单卡、但优化器状态使峰值显存超出的模型。它对计算路径的改变最少，通信代价也通常低于更高阶段。
 
 ### 3.2 ZeRO-2：同时分片梯度
 
 ZeRO-2 在 ZeRO-1 的基础上不再长期保存完整梯度。反向传播过程中，梯度按桶归约；配置采用分片归约路径时，每个 rank 只保留自己负责参数对应的平均梯度，参数仍然保留完整副本。
+
+除了把 `stage` 改为 `2`，还可以设置梯度桶大小：
+
+```python
+ds_config = {
+    "train_micro_batch_size_per_gpu": 8,
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
+    "fp16": {"enabled": True},
+    "zero_optimization": {
+        "stage": 2,
+        "reduce_scatter": True,
+        "allgather_bucket_size": 500_000_000,
+        "reduce_bucket_size": 500_000_000,
+    },
+}
+```
+
+`reduce_bucket_size` 控制一次归约处理的梯度元素数量；桶较大时通信调用较少，但临时显存需求更高。`allgather_bucket_size` 控制参数收集的批量大小，参数副本仍然完整保留在每张 GPU 上。
 
 以两个 rank 为例，rank 0 和 rank 1 都为同一组参数计算了梯度。完整 AllReduce 会让两个 rank 都得到整组平均梯度；ZeRO-2 的 ReduceScatter 只把前半段交给 rank 0、后半段交给 rank 1。每个 rank 随后使用自己的 optimizer states 更新对应参数分片。
 
@@ -110,16 +130,49 @@ ZeRO-3 把参数也纳入分片范围。以一个 Transformer block 为例：
 5. 梯度按配置的分片归约路径处理，每个 rank 只保留自己负责的梯度分片。
 6. 本地 optimizer states 更新对应参数分片。
 
-按两张 GPU 理想均匀分片计算，下面列出两种显存口径。实际占用还会受到激活、临时张量、通信缓冲和显存碎片影响：
+配置中把 `stage` 改为 `3`，并可打开通信与计算重叠：
 
-```text
-不含 FP32 master weights：7 GB 参数 + 7 GB 梯度 + 28 GB moment = 42 GB/卡
-包含 FP32 master weights：7 GB 参数 + 7 GB 梯度 + 28 GB moment + 14 GB master = 56 GB/卡
+```python
+ds_config = {
+    "train_micro_batch_size_per_gpu": 8,
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
+    "fp16": {"enabled": True},
+    "zero_optimization": {
+        "stage": 3,
+        "overlap_comm": True,
+        "contiguous_gradients": True,
+        "stage3_prefetch_bucket_size": 500_000_000,
+    },
+}
 ```
+
+`overlap_comm` 尝试让参数收集或梯度归约与计算并行进行；`stage3_prefetch_bucket_size` 控制提前收集下一批参数的规模；`contiguous_gradients` 将梯度整理到连续缓冲区，减少碎片。它们改变的是通信调度，不改变 ZeRO-3 的分片对象。
 
 ZeRO-3 适合参数副本无法长期放入单卡、但单个计算模块在收集完整参数后仍能放入单卡的模型。如果单层本身就无法容纳完整参数，必须进一步使用张量并行等计算分片方法。
 
 ZeRO-3 的代价是更频繁的参数通信。DeepSpeed 可以预取下一模块参数并让通信与当前计算重叠，但实际收益取决于模块计算量、通信带宽、桶大小和进程拓扑。
+
+### 3.4 用同一个脚本切换三个阶段
+
+配套脚本把阶段写入 `zero_optimization.stage`，训练循环本身不变，只通过 `--zero_stage` 选择分片范围：
+
+```python
+config = {
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
+    "fp16": {"enabled": True},
+    "zero_optimization": {"stage": args.zero_stage},
+}
+```
+
+在两张 GPU 上分别运行：
+
+```bash
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 1
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 2
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 3
+```
+
+三条命令使用同一个模型和训练循环，变化只有 ZeRO 阶段。这样可以在相同 workload 下比较峰值显存、训练步耗时和通信开销。
 ## 4. CPU 和 NVMe 卸载
 
 ### 4.1 ZeRO-Offload
