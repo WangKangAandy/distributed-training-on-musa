@@ -33,7 +33,7 @@ def main():
     config = {
         "train_micro_batch_size_per_gpu": 8,
         "gradient_accumulation_steps": 1,
-        "optimizer": {"type": "Adam", "params": {"lr": 1e-4}},
+        "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
         "fp16": {"enabled": True},
         "zero_optimization": {"stage": args.zero_stage},
     }
@@ -57,3 +57,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
