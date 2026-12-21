@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="303" viewBox="0 0 900 303" role="img">
+<title>四个 rank 构成有向逻辑环</title>
+<rect width="900" height="303" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="106" y="40.5" width="144" height="61" rx="6" fill="#162f47"/>
+<text x="178" y="79" font-size="24" fill="white" font-weight="600">rank 0</text>
+<rect x="646" y="40.5" width="144" height="61" rx="6" fill="#162f47"/>
+<text x="718" y="79" font-size="24" fill="white" font-weight="600">rank 1</text>
+<rect x="646" y="202.5" width="144" height="61" rx="6" fill="#162f47"/>
+<text x="718" y="241" font-size="24" fill="white" font-weight="600">rank 2</text>
+<rect x="106" y="202.5" width="144" height="61" rx="6" fill="#162f47"/>
+<text x="178" y="241" font-size="24" fill="white" font-weight="600">rank 3</text>
+<path d="M263 71 L630 71" stroke="#007666" stroke-width="3"/><path transform="translate(630,71) rotate(0)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<path d="M718 114 L718 192" stroke="#007666" stroke-width="3"/><path transform="translate(718,192) rotate(90)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<path d="M634 233 L264 233" stroke="#007666" stroke-width="3"/><path transform="translate(264,233) rotate(180)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<path d="M178 192 L178 114" stroke="#007666" stroke-width="3"/><path transform="translate(178,114) rotate(-90)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<text x="450" y="135" font-size="22" fill="#162f47" font-weight="500">每轮从上游接收一个块</text>
+<text x="450" y="178" font-size="22" fill="#162f47" font-weight="500">同时向下游发送一个块</text>
+</g>
+</svg>

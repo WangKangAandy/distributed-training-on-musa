@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="404" viewBox="0 0 900 404" role="img">
+<title>后 3 轮：已完成的块沿环传递</title>
+<rect width="900" height="404" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text x="450" y="40" font-size="24" fill="#162f47" font-weight="700">AllGather  ·  接收后保留，下一轮转发</text>
+<text x="203" y="91" font-size="21" fill="#485f74" font-weight="600">rank 0 → 1</text>
+<text x="396" y="91" font-size="21" fill="#485f74" font-weight="600">rank 1 → 2</text>
+<text x="589" y="91" font-size="21" fill="#485f74" font-weight="600">rank 2 → 3</text>
+<text x="782" y="91" font-size="21" fill="#485f74" font-weight="600">rank 3 → 0</text>
+<text x="58" y="155" font-size="19" fill="#162f47" font-weight="500">第 4 轮</text>
+<rect x="116.5" y="115" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="203" y="144" font-size="22" fill="white" font-weight="600">A  ·  28</text>
+<text x="203" y="184" font-size="19" fill="#162f47" font-weight="500">收到 A = 28</text>
+<rect x="309.5" y="115" width="173" height="44" rx="6" fill="#007666"/>
+<text x="396" y="144" font-size="22" fill="white" font-weight="600">B  ·  32</text>
+<text x="396" y="184" font-size="19" fill="#162f47" font-weight="500">收到 B = 32</text>
+<rect x="502.5" y="115" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="589" y="144" font-size="22" fill="white" font-weight="600">C  ·  36</text>
+<text x="589" y="184" font-size="19" fill="#162f47" font-weight="500">收到 C = 36</text>
+<rect x="695.5" y="115" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="782" y="144" font-size="22" fill="white" font-weight="600">D  ·  40</text>
+<text x="782" y="184" font-size="19" fill="#162f47" font-weight="500">收到 D = 40</text>
+<text x="58" y="248" font-size="19" fill="#162f47" font-weight="500">第 5 轮</text>
+<rect x="116.5" y="208" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="203" y="237" font-size="22" fill="white" font-weight="600">D  ·  40</text>
+<text x="203" y="277" font-size="19" fill="#162f47" font-weight="500">收到 D = 40</text>
+<rect x="309.5" y="208" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="396" y="237" font-size="22" fill="white" font-weight="600">A  ·  28</text>
+<text x="396" y="277" font-size="19" fill="#162f47" font-weight="500">收到 A = 28</text>
+<rect x="502.5" y="208" width="173" height="44" rx="6" fill="#007666"/>
+<text x="589" y="237" font-size="22" fill="white" font-weight="600">B  ·  32</text>
+<text x="589" y="277" font-size="19" fill="#162f47" font-weight="500">收到 B = 32</text>
+<rect x="695.5" y="208" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="782" y="237" font-size="22" fill="white" font-weight="600">C  ·  36</text>
+<text x="782" y="277" font-size="19" fill="#162f47" font-weight="500">收到 C = 36</text>
+<text x="58" y="341" font-size="19" fill="#162f47" font-weight="500">第 6 轮</text>
+<rect x="116.5" y="301" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="203" y="330" font-size="22" fill="white" font-weight="600">C  ·  36</text>
+<text x="203" y="370" font-size="19" fill="#162f47" font-weight="500">收到 C = 36</text>
+<rect x="309.5" y="301" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="396" y="330" font-size="22" fill="white" font-weight="600">D  ·  40</text>
+<text x="396" y="370" font-size="19" fill="#162f47" font-weight="500">收到 D = 40</text>
+<rect x="502.5" y="301" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="589" y="330" font-size="22" fill="white" font-weight="600">A  ·  28</text>
+<text x="589" y="370" font-size="19" fill="#162f47" font-weight="500">收到 A = 28</text>
+<rect x="695.5" y="301" width="173" height="44" rx="6" fill="#007666"/>
+<text x="782" y="330" font-size="22" fill="white" font-weight="600">B  ·  32</text>
+<text x="782" y="370" font-size="19" fill="#162f47" font-weight="500">收到 B = 32</text>
+</g>
+</svg>

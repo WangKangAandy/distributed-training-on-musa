@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="277" viewBox="0 0 900 277" role="img">
+<title>把同一份数据交给所有进程：逐个指定接收者与一次指定进程组</title>
+<rect width="900" height="277" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text x="225" y="42" font-size="24" fill="#162f47" font-weight="700">点对点：逐对匹配收发</text>
+<rect x="171" y="78" width="108" height="46" rx="6" fill="#235ea4"/>
+<text x="225" y="108" font-size="22" fill="white" font-weight="600">rank 2</text>
+<rect x="39" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="92" y="204" font-size="22" fill="#162f47" font-weight="600">rank 0</text>
+<path d="M225 128 L92 171" stroke="#235ea4" stroke-width="3"/><path transform="translate(92,171) rotate(162.08355086436868)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<rect x="172" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="225" y="204" font-size="22" fill="#162f47" font-weight="600">rank 1</text>
+<path d="M225 128 L225 171" stroke="#235ea4" stroke-width="3"/><path transform="translate(225,171) rotate(90)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<rect x="305" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="358" y="204" font-size="22" fill="#162f47" font-weight="600">rank 3</text>
+<path d="M225 128 L358 171" stroke="#235ea4" stroke-width="3"/><path transform="translate(358,171) rotate(17.91644913563134)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<text x="225" y="257" font-size="19" fill="#485f74" font-weight="500">三对 send / recv</text>
+<text x="675" y="42" font-size="24" fill="#162f47" font-weight="700">集合通信：指定组和源</text>
+<rect x="475" y="62.5" width="400" height="165" rx="6" fill="#e0f1ec"/>
+<rect x="621" y="78" width="108" height="46" rx="6" fill="#007666"/>
+<text x="675" y="108" font-size="22" fill="white" font-weight="600">rank 2</text>
+<rect x="489" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="542" y="204" font-size="22" fill="#162f47" font-weight="600">rank 0</text>
+<rect x="622" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="675" y="204" font-size="22" fill="#162f47" font-weight="600">rank 1</text>
+<rect x="755" y="174.5" width="106" height="45" rx="6" fill="#dfeaf2"/>
+<text x="808" y="204" font-size="22" fill="#162f47" font-weight="600">rank 3</text>
+<text x="675" y="155" font-size="21" fill="#007666" font-weight="700">Broadcast</text>
+<text x="675" y="257" font-size="19" fill="#485f74" font-weight="500">组内四个进程都调用 broadcast</text>
+</g>
+</svg>

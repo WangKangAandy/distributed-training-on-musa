@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="379" viewBox="0 0 900 379" role="img">
+<title>梯度桶就绪后通信与其余反向计算重叠</title>
+<rect width="900" height="379" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text x="450" y="38" font-size="22" fill="#162f47" font-weight="700">示意：两个梯度桶，时间从左向右</text>
+<text x="72" y="72" font-size="21" fill="#162f47" font-weight="700">串行</text>
+<text x="72" y="113" font-size="19" fill="#162f47" font-weight="500">反向计算</text>
+<text x="72" y="164" font-size="19" fill="#162f47" font-weight="500">梯度通信</text>
+<rect x="132" y="86" width="194" height="42" rx="6" fill="#235ea4"/>
+<text x="229" y="114" font-size="22" fill="white" font-weight="600">计算 A</text>
+<rect x="330" y="86" width="228" height="42" rx="6" fill="#235ea4"/>
+<text x="444" y="114" font-size="22" fill="white" font-weight="600">计算 B</text>
+<rect x="562" y="137" width="154" height="42" rx="6" fill="#007666"/>
+<text x="639" y="165" font-size="22" fill="white" font-weight="600">归约 A</text>
+<rect x="720" y="137" width="154" height="42" rx="6" fill="#007666"/>
+<text x="797" y="165" font-size="22" fill="white" font-weight="600">归约 B</text>
+<text x="72" y="229" font-size="21" fill="#162f47" font-weight="700">重叠</text>
+<text x="72" y="270" font-size="19" fill="#162f47" font-weight="500">反向计算</text>
+<text x="72" y="321" font-size="19" fill="#162f47" font-weight="500">梯度通信</text>
+<rect x="132" y="243" width="194" height="42" rx="6" fill="#235ea4"/>
+<text x="229" y="271" font-size="22" fill="white" font-weight="600">计算 A</text>
+<rect x="330" y="243" width="228" height="42" rx="6" fill="#235ea4"/>
+<text x="444" y="271" font-size="22" fill="white" font-weight="600">计算 B</text>
+<rect x="332" y="294" width="154" height="42" rx="6" fill="#007666"/>
+<text x="409" y="322" font-size="22" fill="white" font-weight="600">归约 A</text>
+<rect x="562" y="294" width="154" height="42" rx="6" fill="#007666"/>
+<text x="639" y="322" font-size="22" fill="white" font-weight="600">归约 B</text>
+<rect x="720" y="294" width="154" height="42" rx="6" fill="#f9e6d6"/>
+<text x="797" y="321" font-size="18" fill="#b54f12" font-weight="600">节省的时间</text>
+<text x="640" y="361" font-size="18" fill="#b54f12" font-weight="700">仍需等待 B</text>
+</g>
+</svg>
