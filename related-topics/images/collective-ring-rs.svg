@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="404" viewBox="0 0 900 404" role="img">
+<title>前 3 轮：发送部分和，接收后加上本地值</title>
+<rect width="900" height="404" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text x="450" y="40" font-size="24" fill="#162f47" font-weight="700">ReduceScatter  ·  收到后与本地同一位置相加</text>
+<text x="203" y="91" font-size="21" fill="#485f74" font-weight="600">rank 0 → 1</text>
+<text x="396" y="91" font-size="21" fill="#485f74" font-weight="600">rank 1 → 2</text>
+<text x="589" y="91" font-size="21" fill="#485f74" font-weight="600">rank 2 → 3</text>
+<text x="782" y="91" font-size="21" fill="#485f74" font-weight="600">rank 3 → 0</text>
+<text x="58" y="155" font-size="19" fill="#162f47" font-weight="500">第 1 轮</text>
+<rect x="116.5" y="115" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="203" y="144" font-size="22" fill="white" font-weight="600">D  ·  4</text>
+<text x="203" y="184" font-size="19" fill="#162f47" font-weight="500">4 + 8 = 12</text>
+<rect x="309.5" y="115" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="396" y="144" font-size="22" fill="white" font-weight="600">A  ·  5</text>
+<text x="396" y="184" font-size="19" fill="#162f47" font-weight="500">5 + 9 = 14</text>
+<rect x="502.5" y="115" width="173" height="44" rx="6" fill="#007666"/>
+<text x="589" y="144" font-size="22" fill="white" font-weight="600">B  ·  10</text>
+<text x="589" y="184" font-size="19" fill="#162f47" font-weight="500">10 + 14 = 24</text>
+<rect x="695.5" y="115" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="782" y="144" font-size="22" fill="white" font-weight="600">C  ·  15</text>
+<text x="782" y="184" font-size="19" fill="#162f47" font-weight="500">15 + 3 = 18</text>
+<text x="58" y="248" font-size="19" fill="#162f47" font-weight="500">第 2 轮</text>
+<rect x="116.5" y="208" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="203" y="237" font-size="22" fill="white" font-weight="600">C  ·  18</text>
+<text x="203" y="277" font-size="19" fill="#162f47" font-weight="500">18 + 7 = 25</text>
+<rect x="309.5" y="208" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="396" y="237" font-size="22" fill="white" font-weight="600">D  ·  12</text>
+<text x="396" y="277" font-size="19" fill="#162f47" font-weight="500">12 + 12 = 24</text>
+<rect x="502.5" y="208" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="589" y="237" font-size="22" fill="white" font-weight="600">A  ·  14</text>
+<text x="589" y="277" font-size="19" fill="#162f47" font-weight="500">14 + 13 = 27</text>
+<rect x="695.5" y="208" width="173" height="44" rx="6" fill="#007666"/>
+<text x="782" y="237" font-size="22" fill="white" font-weight="600">B  ·  24</text>
+<text x="782" y="277" font-size="19" fill="#162f47" font-weight="500">24 + 2 = 26</text>
+<text x="58" y="341" font-size="19" fill="#162f47" font-weight="500">第 3 轮</text>
+<rect x="116.5" y="301" width="173" height="44" rx="6" fill="#007666"/>
+<text x="203" y="330" font-size="22" fill="white" font-weight="600">B  ·  26</text>
+<text x="203" y="370" font-size="19" fill="#162f47" font-weight="500">26 + 6 = 32</text>
+<rect x="309.5" y="301" width="173" height="44" rx="6" fill="#8b4a88"/>
+<text x="396" y="330" font-size="22" fill="white" font-weight="600">C  ·  25</text>
+<text x="396" y="370" font-size="19" fill="#162f47" font-weight="500">25 + 11 = 36</text>
+<rect x="502.5" y="301" width="173" height="44" rx="6" fill="#b54f12"/>
+<text x="589" y="330" font-size="22" fill="white" font-weight="600">D  ·  24</text>
+<text x="589" y="370" font-size="19" fill="#162f47" font-weight="500">24 + 16 = 40</text>
+<rect x="695.5" y="301" width="173" height="44" rx="6" fill="#235ea4"/>
+<text x="782" y="330" font-size="22" fill="white" font-weight="600">A  ·  27</text>
+<text x="782" y="370" font-size="19" fill="#162f47" font-weight="500">27 + 1 = 28</text>
+</g>
+</svg>

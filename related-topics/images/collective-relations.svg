@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="356" viewBox="0 0 900 356" role="img">
+<title>四种基础操作组合与对应的进阶集合通信</title>
+<rect width="900" height="356" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="26" y="65.5" width="246" height="51" rx="6" fill="#dfeaf2"/>
+<text x="149" y="98" font-size="21" fill="#162f47" font-weight="600">Reduce</text>
+<path d="M284 91 L327 91" stroke="#485f74" stroke-width="3"/><path transform="translate(327,91) rotate(0)" d="M0 0 L-12 -6 L-12 6 Z" fill="#485f74"/>
+<rect x="337" y="65.5" width="226" height="51" rx="6" fill="#dfeaf2"/>
+<text x="450" y="98" font-size="21" fill="#162f47" font-weight="600">Broadcast</text>
+<text x="598" y="102" font-size="33" fill="#485f74" font-weight="500">≡</text>
+<rect x="626" y="65.5" width="246" height="51" rx="6" fill="#007666"/>
+<text x="749" y="99" font-size="23" fill="white" font-weight="600">AllReduce</text>
+<rect x="26" y="137.5" width="246" height="51" rx="6" fill="#dfeaf2"/>
+<text x="149" y="170" font-size="21" fill="#162f47" font-weight="600">Gather</text>
+<path d="M284 163 L327 163" stroke="#485f74" stroke-width="3"/><path transform="translate(327,163) rotate(0)" d="M0 0 L-12 -6 L-12 6 Z" fill="#485f74"/>
+<rect x="337" y="137.5" width="226" height="51" rx="6" fill="#dfeaf2"/>
+<text x="450" y="170" font-size="21" fill="#162f47" font-weight="600">Broadcast</text>
+<text x="598" y="174" font-size="33" fill="#485f74" font-weight="500">≡</text>
+<rect x="626" y="137.5" width="246" height="51" rx="6" fill="#007666"/>
+<text x="749" y="171" font-size="23" fill="white" font-weight="600">AllGather</text>
+<rect x="26" y="209.5" width="246" height="51" rx="6" fill="#dfeaf2"/>
+<text x="149" y="242" font-size="21" fill="#162f47" font-weight="600">Reduce</text>
+<path d="M284 235 L327 235" stroke="#485f74" stroke-width="3"/><path transform="translate(327,235) rotate(0)" d="M0 0 L-12 -6 L-12 6 Z" fill="#485f74"/>
+<rect x="337" y="209.5" width="226" height="51" rx="6" fill="#dfeaf2"/>
+<text x="450" y="242" font-size="21" fill="#162f47" font-weight="600">Scatter</text>
+<text x="598" y="246" font-size="33" fill="#485f74" font-weight="500">≡</text>
+<rect x="626" y="209.5" width="246" height="51" rx="6" fill="#007666"/>
+<text x="749" y="243" font-size="23" fill="white" font-weight="600">ReduceScatter</text>
+<rect x="26" y="281.5" width="537" height="51" rx="6" fill="#dfeaf2"/>
+<text x="295" y="314" font-size="21" fill="#162f47" font-weight="600">各 rank 轮流作为源，依次执行 Scatter</text>
+<text x="598" y="318" font-size="33" fill="#485f74" font-weight="500">≡</text>
+<rect x="626" y="281.5" width="246" height="51" rx="6" fill="#007666"/>
+<text x="749" y="315" font-size="23" fill="white" font-weight="600">AllToAll</text>
+<text x="295" y="39" font-size="20" fill="#162f47" font-weight="500">基础操作的组合</text>
+<text x="749" y="39" font-size="20" fill="#162f47" font-weight="500">等价的进阶操作</text>
+</g>
+</svg>

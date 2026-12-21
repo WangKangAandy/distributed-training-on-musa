@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" role="img">
+<title>树形 AllReduce：从叶子向上求和，再向下广播</title>
+<rect width="900" height="340" fill="#f7fafc" rx="10"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text x="225" y="42" font-size="23" fill="#162f47" font-weight="700">向上归约：累加子树</text>
+<path d="M159.04 163 L193.96 125" stroke="#007666" stroke-width="3"/><path transform="translate(193.96,125) rotate(-47.41862545895167)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<text x="129.5" y="151" font-size="20" fill="#007666" font-weight="700">18</text>
+<path d="M290.96 163 L256.04 125" stroke="#007666" stroke-width="3"/><path transform="translate(256.04,125) rotate(-132.5813745410483)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<text x="322.5" y="151" font-size="20" fill="#007666" font-weight="700">9</text>
+<path d="M128 258 L128 223" stroke="#007666" stroke-width="3"/><path transform="translate(128,223) rotate(-90)" d="M0 0 L-12 -6 L-12 6 Z" fill="#007666"/>
+<text x="81" y="247.5" font-size="20" fill="#007666" font-weight="700">13</text>
+<rect x="147.5" y="71" width="155" height="48" rx="6" fill="#007666"/>
+<text x="225" y="102" font-size="22" fill="white" font-weight="600">R0  ·  1</text>
+<rect x="50.5" y="169" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="128" y="200" font-size="22" fill="#162f47" font-weight="600">R1  ·  5</text>
+<rect x="244.5" y="169" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="322" y="200" font-size="22" fill="#162f47" font-weight="600">R2  ·  9</text>
+<rect x="50.5" y="264" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="128" y="295" font-size="22" fill="#162f47" font-weight="600">R3  ·  13</text>
+<text x="675" y="42" font-size="23" fill="#162f47" font-weight="700">向下广播：复制总和</text>
+<path d="M643.96 125 L609.04 163" stroke="#235ea4" stroke-width="3"/><path transform="translate(609.04,163) rotate(132.5813745410484)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<text x="579.5" y="151" font-size="20" fill="#235ea4" font-weight="700">28</text>
+<path d="M706.04 125 L740.96 163" stroke="#235ea4" stroke-width="3"/><path transform="translate(740.96,163) rotate(47.418625458951624)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<text x="772.5" y="151" font-size="20" fill="#235ea4" font-weight="700">28</text>
+<path d="M578 223 L578 258" stroke="#235ea4" stroke-width="3"/><path transform="translate(578,258) rotate(90)" d="M0 0 L-12 -6 L-12 6 Z" fill="#235ea4"/>
+<text x="531" y="247.5" font-size="20" fill="#235ea4" font-weight="700">28</text>
+<rect x="597.5" y="71" width="155" height="48" rx="6" fill="#235ea4"/>
+<text x="675" y="102" font-size="22" fill="white" font-weight="600">R0  ·  28</text>
+<rect x="500.5" y="169" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="578" y="200" font-size="22" fill="#162f47" font-weight="600">R1  ·  28</text>
+<rect x="694.5" y="169" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="772" y="200" font-size="22" fill="#162f47" font-weight="600">R2  ·  28</text>
+<rect x="500.5" y="264" width="155" height="48" rx="6" fill="#dfeaf2"/>
+<text x="578" y="295" font-size="22" fill="#162f47" font-weight="600">R3  ·  28</text>
+</g>
+</svg>
