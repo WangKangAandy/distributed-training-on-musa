@@ -34,7 +34,7 @@ def main():
         "train_micro_batch_size_per_gpu": 8,
         "gradient_accumulation_steps": 1,
         "optimizer": {"type": "Adam", "params": {"lr": 1e-4}},
-        "fp16": {"enabled": False},
+        "fp16": {"enabled": True},
         "zero_optimization": {"stage": args.zero_stage},
     }
     model = TinyModel()

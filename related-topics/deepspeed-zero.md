@@ -1,60 +1,9 @@
 # DeepSpeed ZeRO：从状态分片到异构内存卸载
 
 本文面向已经了解单卡训练、数据并行和 AdamW 基本概念的读者。读完后，你应能区分 ZeRO-1、ZeRO-2 和 ZeRO-3 分片的对象，理解 DeepSpeed Engine 如何接管训练循环，并根据显存瓶颈选择 CPU/NVMe 卸载或 ZeRO++。
+## 1. DeepSpeed 框架与 Engine
 
-## 1. 为什么需要 ZeRO
-
-数据并行让多张 GPU 处理不同样本，但 DDP 默认在每张 GPU 上复制完整模型状态。训练通常要保存参数、梯度和优化器状态。
-
-假设有 7B 个参数，参数和梯度使用 FP16，Adam 的两个状态使用 FP32。以下只计算参数、梯度和 Adam 的一阶、二阶状态，不包含混合精度训练可能保留的 FP32 主权重、激活和临时缓冲；若保存 FP32 主权重，还要额外增加约 28 GB：
-
-| 状态 | 粗略占用 |
-| --- | ---: |
-| 参数 | 14 GB |
-| 梯度 | 14 GB |
-| 两个优化器状态 | 56 GB |
-| 合计 | 84 GB |
-
-这还没有计算激活、临时张量和通信缓冲。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；它把各 rank 上重复保存的状态分片到数据并行组中。
-
-## 2. ZeRO 的三个阶段
-
-![DDP 与 ZeRO-1、ZeRO-2、ZeRO-3 对参数、梯度和优化器状态的分片范围](./images/deepspeed-zero-stages.png)
-
-| 方法 | 分片对象 | 适合的瓶颈 |
-| --- | --- | --- |
-| DDP | 无 | 模型状态能放入单卡，优先追求简单性 |
-| ZeRO-1 | 优化器状态 | 优化器状态占用过高 |
-| ZeRO-2 | 优化器状态、梯度 | 梯度和优化器状态占用过高 |
-| ZeRO-3 | 参数、梯度、优化器状态 | 参数副本也无法长期放入单卡 |
-
-阶段越高，常驻显存越低，通信模式、桶大小和重叠策略也会变化。ZeRO-3 主要新增参数的按需 AllGather；实际通信量和等待时间要结合模型、数据并行度和后端配置测量。
-
-### 2.1 ZeRO-1：分片优化器状态
-
-每个 rank 只保存自己负责更新的优化器状态。前向和反向仍使用完整参数，梯度同步后每个 rank 只用本地状态更新对应参数分片；需要完整参数副本的路径还要同步更新后的分片。两张 GPU 训练 7B 模型时，约 56 GB 的 Adam 状态可以分摊为每卡 28 GB。
-
-### 2.2 ZeRO-2：同时分片梯度
-
-ZeRO-2 继续分片归约后的梯度。配置采用 reduce/reduce-scatter 的分片归约路径时，反向传播过程中梯度按桶归约，每个 rank 只接收自己负责参数对应的平均梯度；具体集合通信由配置和实现决定。参数仍保留完整副本。
-
-梯度桶把多个小梯度合并后再通信。桶越大，通信启动次数通常越少，但临时显存和等待首个桶就绪的时间会增加。
-
-### 2.3 ZeRO-3：完全分片
-
-ZeRO-3 将参数也按数据并行组分片。两张 GPU 训练 7B 模型时，常驻状态可以粗略估算为：
-
-沿用前述简化口径，不含 FP32 主权重、激活和临时缓冲：
-
-```text
-每张 GPU ≈ 7 GB 参数 + 7 GB 梯度 + 28 GB 优化器状态 = 42 GB
-```
-
-计算某一层前，DeepSpeed 通过 AllGather 临时重建完整参数；反向需要再次收集参数，并用 ReduceScatter 归约梯度分片。通信可以和计算重叠：一层计算时，下一层参数在后台预取。
-
-## 3. DeepSpeed 初始化与训练循环
-
-DeepSpeed 使用配置字典或 JSON 描述优化器、精度和 ZeRO 阶段。`deepspeed.initialize()` 返回模型引擎和由配置创建的优化器。完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
+DeepSpeed 是一个面向分布式训练的工程框架。ZeRO 是其中用于分摊训练状态的优化方法；`stage=2` 表示分片优化器状态和梯度。DeepSpeed 用配置字典或 JSON 统一描述优化器、精度、数据并行批量和 ZeRO 阶段，并通过 DeepSpeed Engine 接管反向传播与参数更新。`deepspeed.initialize()` 返回模型引擎和由配置创建的优化器。完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
 
 ```bash
 deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 2
@@ -69,8 +18,8 @@ import torch
 ds_config = {
     "train_micro_batch_size_per_gpu": 8,
     "gradient_accumulation_steps": 1,
-    "optimizer": {"type": "Adam", "params": {"lr": 1e-4}},
-    "fp16": {"enabled": False},
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
+    "fp16": {"enabled": True},
     "zero_optimization": {"stage": 2},
 }
 
@@ -88,7 +37,57 @@ for step in range(10):
     model_engine.step()
 ```
 
-配置中声明 `optimizer` 后，DeepSpeed 会按配置创建优化器；应用代码不应再创建独立的 `torch.optim.Adam` 并期望它参与更新。`train_micro_batch_size_per_gpu` 表示每个 rank 每次前向处理的样本数，`gradient_accumulation_steps` 表示累积多少次再更新；全局批量还要结合数据并行度计算。完整脚本还需要由 `deepspeed` 启动器建立进程组。
+配置中声明 `optimizer` 后，DeepSpeed 会按配置创建优化器；应用代码不应再创建独立的 `torch.optim.Adam` 并期望它参与更新。`train_micro_batch_size_per_gpu` 表示每个 rank 每次前向处理的样本数，`gradient_accumulation_steps` 表示累积多少次再更新；全局批量还要结合数据并行度计算。启动器提供本机进程编号，脚本调用 `deepspeed.init_distributed()` 建立 NCCL 进程组。
+
+## 2. 为什么需要 ZeRO
+
+数据并行让多张 GPU 处理不同样本，但 DDP 默认在每张 GPU 上复制完整模型状态。训练通常要保存参数、梯度和优化器状态。
+
+假设有 7B 个参数，参数和梯度使用 FP16，Adam 的两个状态使用 FP32。以下只计算参数、梯度和 Adam 的一阶、二阶状态，不包含混合精度训练可能保留的 FP32 主权重、激活和临时缓冲；若保存 FP32 主权重，还要额外增加约 28 GB：
+
+| 状态 | 粗略占用 |
+| --- | ---: |
+| 参数 | 14 GB |
+| 梯度 | 14 GB |
+| 两个优化器状态 | 56 GB |
+| 合计 | 84 GB |
+
+这还没有计算激活、临时张量和通信缓冲。ZeRO 仍然使用数据并行的计算方式，每个 rank 处理自己的样本；它把各 rank 上重复保存的状态分片到数据并行组中。
+
+## 3. ZeRO 的三个阶段
+
+![DDP 与 ZeRO-1、ZeRO-2、ZeRO-3 对参数、梯度和优化器状态的分片范围](./images/deepspeed-zero-stages.png)
+
+| 方法 | 分片对象 | 适合的瓶颈 |
+| --- | --- | --- |
+| DDP | 无 | 模型状态能放入单卡，优先追求简单性 |
+| ZeRO-1 | 优化器状态 | 优化器状态占用过高 |
+| ZeRO-2 | 优化器状态、梯度 | 梯度和优化器状态占用过高 |
+| ZeRO-3 | 参数、梯度、优化器状态 | 参数副本也无法长期放入单卡 |
+
+阶段越高，常驻显存越低，通信模式、桶大小和重叠策略也会变化。ZeRO-3 主要新增参数的按需 AllGather；实际通信量和等待时间要结合模型、数据并行度和后端配置测量。
+
+### 3.1 ZeRO-1：分片优化器状态
+
+每个 rank 只保存自己负责更新的优化器状态。前向和反向仍使用完整参数，梯度同步后每个 rank 只用本地状态更新对应参数分片；需要完整参数副本的路径还要同步更新后的分片。两张 GPU 训练 7B 模型时，约 56 GB 的 Adam 状态可以分摊为每卡 28 GB。
+
+### 3.2 ZeRO-2：同时分片梯度
+
+ZeRO-2 继续分片归约后的梯度。配置采用 reduce/reduce-scatter 的分片归约路径时，反向传播过程中梯度按桶归约，每个 rank 只接收自己负责参数对应的平均梯度；具体集合通信由配置和实现决定。参数仍保留完整副本。
+
+梯度桶把多个小梯度合并后再通信。桶越大，通信启动次数通常越少，但临时显存和等待首个桶就绪的时间会增加。
+
+### 3.3 ZeRO-3：完全分片
+
+ZeRO-3 将参数也按数据并行组分片。两张 GPU 训练 7B 模型时，常驻状态可以粗略估算为：
+
+沿用前述简化口径，不含 FP32 主权重、激活和临时缓冲：
+
+```text
+每张 GPU ≈ 7 GB 参数 + 7 GB 梯度 + 28 GB 优化器状态 = 42 GB
+```
+
+计算某一层前，DeepSpeed 通过 AllGather 临时重建完整参数；反向需要再次收集参数。配置采用 `reduce_scatter=true` 且走相应实现路径时，梯度通过 ReduceScatter 归约分片。通信可以和计算重叠：一层计算时，下一层参数在后台预取。
 
 ## 4. CPU 和 NVMe 卸载
 
@@ -146,7 +145,7 @@ ZeRO-3 引入参数 AllGather，梯度仍通过 ReduceScatter 归约。ZeRO++ �
 
 - 量化权重（qwZ）：参数在通信期间使用较低精度表示，接收后再反量化。
 - 分层分区（hpZ）：建立 secondary partition group，通过数据重映射和重算减少跨节点的反向参数收集；节点内副本会增加一部分显存。`zero_hpz_partition_size` 是二级组的 rank 数，通常按每个节点参与该组的 GPU 数设置。
-- 量化梯度（qgZ）：用量化的 All-to-All 梯度聚合替代常规梯度 AllReduce，降低梯度通信量。
+- 量化梯度（qgZ）：用量化的 All-to-All 梯度聚合替代原有梯度 collective，常见基线是 ReduceScatter，降低梯度通信量。
 
 ![ZeRO-3 与 hpZ 二级分区的跨节点通信示意](./images/deepspeed-hpz.svg)
 

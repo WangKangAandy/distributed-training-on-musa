@@ -10,8 +10,8 @@
     <text x="250" y="355" font-size="20" fill="#405f70">节点 1</text>
     <rect x="105" y="145" width="125" height="55" rx="8" fill="#3997d3"/><text x="167" y="180" font-size="22" fill="white">S0</text>
     <rect x="270" y="145" width="125" height="55" rx="8" fill="#ef5044"/><text x="332" y="180" font-size="22" fill="white">S1</text>
-    <rect x="105" y="395" width="125" height="55" rx="8" fill="#31c875"/><text x="167" y="430" font-size="22" fill="white">S0</text>
-    <rect x="270" y="395" width="125" height="55" rx="8" fill="#e9b92f"/><text x="332" y="430" font-size="22" fill="white">S1</text>
+    <rect x="105" y="395" width="125" height="55" rx="8" fill="#31c875"/><text x="167" y="430" font-size="22" fill="white">S2</text>
+    <rect x="270" y="395" width="125" height="55" rx="8" fill="#e9b92f"/><text x="332" y="430" font-size="22" fill="white">S3</text>
     <path d="M167 200 L167 395 M332 200 L332 395 M167 395 L167 200 M332 395 L332 200" stroke="#e85345" stroke-width="3" marker-end="url(#arr)"/>
     <rect x="545" y="80" width="410" height="180" rx="12" fill="#eef2f4" stroke="#8b9aa5" stroke-width="2"/>
     <rect x="545" y="330" width="410" height="180" rx="12" fill="#eef2f4" stroke="#8b9aa5" stroke-width="2"/>
