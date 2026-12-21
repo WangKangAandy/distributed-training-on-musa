@@ -5,7 +5,13 @@
 
 DeepSpeed 是一个面向分布式训练的工程框架。ZeRO 是其中用于分摊训练状态的优化方法；`stage=2` 表示分片优化器状态和梯度。DeepSpeed 用配置字典或 JSON 统一描述优化器、精度、数据并行批量和 ZeRO 阶段，并通过 DeepSpeed Engine 接管反向传播与参数更新。`deepspeed.initialize()` 返回模型引擎和由配置创建的优化器。
 
-下面的脚本使用 `torch.cuda` 和 NCCL，运行前需要准备与 CUDA 版本匹配的 PyTorch、DeepSpeed 和 NCCL 环境。完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
+下面的脚本使用 `torch.cuda` 和 NCCL，运行前需要准备与 CUDA 版本匹配的 PyTorch、DeepSpeed 和 NCCL 环境。可先安装 DeepSpeed：
+
+```bash
+pip install deepspeed
+```
+
+完整脚本见 [deepspeed-zero-minimal.py](./deepspeed-zero-minimal.py)，从 `related-topics` 目录启动：
 
 ```bash
 deepspeed --num_gpus=2 deepspeed-zero-minimal.py --zero_stage 2
@@ -66,15 +72,10 @@ for step in range(10):
 
 Adam 的两个 FP32 moment 和混合精度训练可能保留的 FP32 master weights 都属于 optimizer states。ZeRO-1 只分片这些状态，参数和梯度仍在每张 GPU 上保留完整副本。
 
-在 DeepSpeed 配置中将 `stage` 设为 `1`：
+在 DeepSpeed 配置中将 `stage` 设为 `1`。基础配置中的优化器、精度和 batch 设置沿用上一节，下面只列出阶段相关的变化：
 
 ```python
-ds_config = {
-    "train_micro_batch_size_per_gpu": 8,
-    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
-    "fp16": {"enabled": True},
-    "zero_optimization": {"stage": 1},
-}
+ds_config["zero_optimization"] = {"stage": 1}
 ```
 
 训练循环仍然通过 `model_engine.backward(loss)` 和 `model_engine.step()` 执行。DeepSpeed 在梯度同步后只让每个 rank 使用自己负责的 optimizer states 更新对应参数，因此迁移成本最低。
@@ -92,19 +93,14 @@ ZeRO-1 适合参数和梯度能放入单卡、但优化器状态使峰值显存�
 
 ZeRO-2 在 ZeRO-1 的基础上不再长期保存完整梯度。反向传播过程中，梯度按桶归约；配置采用分片归约路径时，每个 rank 只保留自己负责参数对应的平均梯度，参数仍然保留完整副本。
 
-除了把 `stage` 改为 `2`，还可以设置梯度桶大小：
+除了把 `stage` 改为 `2`，还可以设置梯度桶大小。下面只列出需要替换的 `zero_optimization`：
 
 ```python
-ds_config = {
-    "train_micro_batch_size_per_gpu": 8,
-    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
-    "fp16": {"enabled": True},
-    "zero_optimization": {
-        "stage": 2,
-        "reduce_scatter": True,
-        "allgather_bucket_size": 500_000_000,
-        "reduce_bucket_size": 500_000_000,
-    },
+ds_config["zero_optimization"] = {
+    "stage": 2,
+    "reduce_scatter": True,
+    "allgather_bucket_size": 500_000_000,
+    "reduce_bucket_size": 500_000_000,
 }
 ```
 
@@ -130,19 +126,14 @@ ZeRO-3 把参数也纳入分片范围。以一个 Transformer block 为例：
 5. 梯度按配置的分片归约路径处理，每个 rank 只保留自己负责的梯度分片。
 6. 本地 optimizer states 更新对应参数分片。
 
-配置中把 `stage` 改为 `3`，并可打开通信与计算重叠：
+配置中把 `stage` 改为 `3`，并可打开通信与计算重叠。下面只列出需要替换的 `zero_optimization`：
 
 ```python
-ds_config = {
-    "train_micro_batch_size_per_gpu": 8,
-    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
-    "fp16": {"enabled": True},
-    "zero_optimization": {
-        "stage": 3,
-        "overlap_comm": True,
-        "contiguous_gradients": True,
-        "stage3_prefetch_bucket_size": 500_000_000,
-    },
+ds_config["zero_optimization"] = {
+    "stage": 3,
+    "overlap_comm": True,
+    "contiguous_gradients": True,
+    "stage3_prefetch_bucket_size": 500_000_000,
 }
 ```
 
@@ -150,19 +141,11 @@ ds_config = {
 
 ZeRO-3 适合参数副本无法长期放入单卡、但单个计算模块在收集完整参数后仍能放入单卡的模型。如果单层本身就无法容纳完整参数，必须进一步使用张量并行等计算分片方法。
 
-ZeRO-3 的代价是更频繁的参数通信。DeepSpeed 可以预取下一模块参数并让通信与当前计算重叠，但实际收益取决于模块计算量、通信带宽、桶大小和进程拓扑。
+ZeRO-3 的代价是更频繁的参数通信：每个模块通常需要一次前向参数 AllGather、一次反向参数 AllGather，以及一次梯度 ReduceScatter。DeepSpeed 可以预取下一模块参数并让通信与当前计算重叠，但实际收益取决于模块计算量、通信带宽、桶大小和进程拓扑。
 
 ### 3.4 用同一个脚本切换三个阶段
 
 配套脚本把阶段写入 `zero_optimization.stage`，训练循环本身不变，只通过 `--zero_stage` 选择分片范围：
-
-```python
-config = {
-    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},
-    "fp16": {"enabled": True},
-    "zero_optimization": {"stage": args.zero_stage},
-}
-```
 
 在两张 GPU 上分别运行：
 
@@ -187,6 +170,13 @@ ZeRO-Offload 将优化器状态移到 CPU 内存，前向和反向仍在 GPU 上
         "pin_memory": True,
     },
 }
+```
+
+配套脚本也支持 CPU 优化器卸载：
+
+```bash
+deepspeed --num_gpus=1 deepspeed-zero-minimal.py \\
+    --zero_stage 2 --offload_device cpu
 ```
 
 `pin_memory=True` 使用页锁定的 CPU 内存，便于 CPU 与 GPU 之间的异步拷贝；是否重叠还取决于具体实现和数据拷贝方式。CPU 内存容量通常大于 GPU 显存，但 PCIe 带宽远低于 GPU HBM，因此 Offload 主要用于让模型能够运行，吞吐量可能下降。
@@ -223,6 +213,14 @@ ds_config = {
 }
 ```
 
+使用同一个脚本启用 NVMe 参数卸载时，`--nvme_path` 必须指向已挂载文件系统中的目录：
+
+```bash
+ulimit -n 65535
+deepspeed --num_gpus=1 deepspeed-zero-minimal.py \\
+    --zero_stage 3 --offload_device nvme --nvme_path /local_nvme
+```
+
 ## 5. ZeRO++：降低通信成本
 
 ZeRO-3 引入参数 AllGather，梯度仍通过 ReduceScatter 归约。ZeRO++ 提供三种优化：
@@ -242,6 +240,17 @@ ZeRO-3 引入参数 AllGather，梯度仍通过 ReduceScatter 归约。ZeRO++ �
     "zero_hpz_partition_size": 2,
     "zero_quantized_gradients": True,
 }
+```
+
+配套脚本支持分别打开 ZeRO++ 的三个选项。`--enable_hpz` 使用 `--hpz_partition_size` 指定二级分区大小：
+
+```bash
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py \\
+    --zero_stage 3 --enable_qwz
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py \\
+    --zero_stage 3 --enable_hpz --hpz_partition_size 2
+deepspeed --num_gpus=2 deepspeed-zero-minimal.py \\
+    --zero_stage 3 --enable_qgz
 ```
 
 这里的 `zero_hpz_partition_size=2` 只适用于每个节点有 2 张 GPU 的示例，不是通用常量。量化会改变通信表示，启用前要核对训练精度、硬件和 DeepSpeed 版本的支持范围。
