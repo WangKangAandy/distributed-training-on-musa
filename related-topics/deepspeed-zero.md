@@ -185,7 +185,7 @@ deepspeed --num_gpus=1 deepspeed-zero-minimal.py \\
 
 CPU 内存仍然不足时，可以把冷参数和缓冲区放到 NVMe：
 
-![ZeRO-Infinity 的 GPU HBM、CPU RAM 和 NVMe SSD 内存层级示意](./images/deepspeed-zero-infinity.svg)
+![ZeRO-Infinity 的 GPU HBM、CPU RAM 和 NVMe SSD 内存层级示意](./images/deepspeed-zero-infinity.png)
 
 ```text
 GPU HBM  ← 活跃参数、激活
@@ -229,7 +229,7 @@ ZeRO-3 引入参数 AllGather，梯度仍通过 ReduceScatter 归约。ZeRO++ �
 - 分层分区（hpZ）：建立 secondary partition group，通过数据重映射和重算减少跨节点的反向参数收集；节点内副本会增加一部分显存。`zero_hpz_partition_size` 是二级组的 rank 数，通常按每个节点参与该组的 GPU 数设置。
 - 量化梯度（qgZ）：用量化的 All-to-All 梯度聚合替代原有梯度 collective，常见基线是 ReduceScatter，降低梯度通信量。
 
-![ZeRO-3 与 hpZ 二级分区的跨节点通信示意](./images/deepspeed-hpz.svg)
+![ZeRO-3 与 hpZ 二级分区的跨节点通信示意](./images/deepspeed-hpz.png)
 
 图中以 2 个节点、每节点 2 张 GPU 为例，只示意参数分片和主要跨节点路径。hpZ 通过额外的二级分区减少反向阶段的跨节点参数收集；前向仍需要按需收集参数。
 
