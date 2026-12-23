@@ -21,6 +21,7 @@
 - [其他框架](./alternative-frameworks/)：基于 PyTorch 的训练框架示例。
 - [错误诊断](./diagnosing-errors/)：分布式任务的日志与故障排查。
 - [相关主题](./related-topics/)：梯度累积、有效 batch、数据加载和可复现性等。
+- [FDE 专题：前线部署工程师知识体系指南](./related-topics/fde/)：从识别业务场景到上线验收、运行维护与交接。
 
 ## 2. 获取代码
 
